@@ -505,6 +505,7 @@ private:
     float MAX_TEMP = 110.0f;
     float health = 100.0f; 
     float MAX_HEALTH = 100.0f;
+    float turnSpeed = 2.5f;
     sf::ConvexShape shape;
     sf::ConvexShape leftflameShape; 
     sf::ConvexShape rightflameShape; 
@@ -734,12 +735,12 @@ public:
         isReversing = false; 
         isThrusting = false; 
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) {
+        /*if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) {
             angularVelocity -= rotationAcceleration * deltaTime;
         }
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
             angularVelocity += rotationAcceleration * deltaTime;
-        }
+        }*/
 
         angularVelocity *= rotationFriction;
         angle += angularVelocity * deltaTime;
@@ -851,13 +852,26 @@ public:
         rightFlameReverse.setPosition(sf::Vector2f(x, y));
         rightFlameReverse.setRotation(sf::degrees(angle));
     }
-    
+    void aimAt(sf::Vector2f mouseWorldPos, float deltaTime) {
+        float dx = mouseWorldPos.x - x;
+        float dy = mouseWorldPos.y - y;
+        float targetAngle = std::atan2(dy, dx) * (180.f / 3.14159265f);
+
+        // Normalize the difference to ensure the ship takes the shortest turn path
+        float diff = targetAngle - angle;
+        while (diff <= -180.f) diff += 360.f;
+        while (diff > 180.f) diff -= 360.f;
+
+        // Smoothly rotate toward target
+        angle += diff * turnSpeed * deltaTime;
+    }
     void resetPosition() {
         x = 4000.0f; 
         y = 4000.0f;
         velocityX = 0.0f;
         velocityY = 0.0f;
         reactorTemp = 14.0f; 
+        spareCores = 1;
         health = MAX_HEALTH; 
         isActive = true; 
     }
@@ -932,7 +946,8 @@ public:
     }
     
     float getAimAngle(sf::Vector2f mouseWorldPos) {
-        float dx = mouseWorldPos.x - x;
+        return angle;
+        /*float dx = mouseWorldPos.x - x;
         float dy = mouseWorldPos.y - y;
         float targetAngle = std::atan2(dy, dx) * (180.f / 3.14159265f);
         
@@ -945,7 +960,7 @@ public:
         if (diff > maxCone) targetAngle = angle + maxCone;
         if (diff < -maxCone) targetAngle = angle - maxCone;
         
-        return targetAngle;
+        return targetAngle;*/
     }
     
     sf::Vector2f getGunPosition(bool isLeft) {
@@ -1318,12 +1333,12 @@ public:
 
         instructionLabel3.setCharacterSize(30);
         instructionLabel3.setFillColor(sf::Color::White);
-        instructionLabel3.setString("A - Rotate Left | D - Rotate Right");
+        instructionLabel3.setString("Mouse to Aim | Right Click - Shield");
         instructionLabel3.setPosition(sf::Vector2f(1000.0f, 180.0f));
 
         instructionLabel4.setCharacterSize(30);
         instructionLabel4.setFillColor(sf::Color::White);
-        instructionLabel4.setString("LShift - Boost | Space - Reverse");
+        instructionLabel4.setString("Middle Click - Eject Core Bomb");
         instructionLabel4.setPosition(sf::Vector2f(1010.0f, 220.0f));
 
         instructionLabel5.setCharacterSize(30);
@@ -1382,6 +1397,15 @@ public:
             if (currentState == GameState::PLAYING) {
                 
                 // 1. Update Player
+
+                if (player.isActive) {
+                    // Convert screen pixels to game world coordinates
+                    sf::Vector2i pixelPos = sf::Mouse::getPosition(window);
+                    sf::Vector2f worldPos = window.mapPixelToCoords(pixelPos, camera);
+                    
+                    // Force the ship to look at the mouse
+                    player.aimAt(worldPos, deltaTime);
+                }
                 player.update(deltaTime); 
                 camera.setCenter(sf::Vector2f(player.x, player.y));
                 

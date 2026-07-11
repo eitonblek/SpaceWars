@@ -1,0 +1,206 @@
+#include <SFML/Graphics.hpp>
+#include <cmath>
+#include <SFML/Window.hpp>
+#include <optional> // Required for SFML 3 events
+
+class Entity {
+public:
+    float x, y;
+    bool isActive = true;
+
+    virtual void update(float deltaTime) = 0;
+    virtual void draw(sf::RenderWindow& window) = 0; 
+    virtual ~Entity() = default;
+};
+
+class Ship : public Entity {
+private:
+    sf::ConvexShape shape;
+    sf::ConvexShape leftflameShape; // The new flame visual
+    sf::ConvexShape rightflameShape; // The new flame visual
+    sf::ConvexShape flameShapeReverse; // The new flame visual for reverse thrust
+    
+    float angle = 0.0f;      
+    float velocityX = 0.0f;  
+    float velocityY = 0.0f;  
+    bool isBoosting = false; // Tracks if we should draw the flame
+    bool isReversing = false; // Tracks if we should draw the reverse flame
+
+public:
+    Ship() {
+        x = 400.0f; 
+        y = 300.0f;
+
+        // --- MAIN SHIP SHAPE (14 Points) ---
+        shape.setPointCount(19);
+        shape.setPoint(0, sf::Vector2f(15.f, 0.f));   // Nose
+        shape.setPoint(1, sf::Vector2f(6.f, 4.f)); // Bottom left
+        shape.setPoint(2, sf::Vector2f(0.f, 15.f));// Bottom right
+        shape.setPoint(3, sf::Vector2f(-4.f, 15.f));   // Nose
+        shape.setPoint(4, sf::Vector2f(0.f, 5.f)); // Bottom left
+        shape.setPoint(5, sf::Vector2f(-5.f, 8.f));// Bottom right
+        shape.setPoint(6, sf::Vector2f(-10.f, 8.f));   // Nose
+        shape.setPoint(7, sf::Vector2f(-7.f, 5.f)); // Bottom left
+        shape.setPoint(8, sf::Vector2f(-7.f, 1.f));// Bottom right
+        shape.setPoint(9, sf::Vector2f(-8.f, 1.f));   // Nose
+        shape.setPoint(10, sf::Vector2f(-8.f, -1.f)); // Bottom left
+        shape.setPoint(11, sf::Vector2f(-7.f, -1.f));// Bottom right
+        shape.setPoint(12, sf::Vector2f(-7.f, -5.f));   // Nose
+        shape.setPoint(13, sf::Vector2f(-10.f,-8.f)); // Bottom left
+        shape.setPoint(14, sf::Vector2f(-5.f,-8.f));// Bottom right
+        shape.setPoint(15, sf::Vector2f(0.f,-5.f));   // Nose
+        shape.setPoint(16, sf::Vector2f(-4.f,-15.f)); // Bottom left
+        shape.setPoint(17, sf::Vector2f(0.f,-15.f));// Bottom right
+        shape.setPoint(18, sf::Vector2f(6.f,-4.f));   // Nose
+        
+        
+        shape.setFillColor(sf::Color::White);
+        shape.setOutlineThickness(2.0f);
+        shape.setOutlineColor(sf::Color::White); 
+        shape.setOrigin(sf::Vector2f(0.f, 0.f)); 
+
+        // --- LEFT ENGINE FLAME ---
+        leftflameShape.setPointCount(3);
+        leftflameShape.setPoint(0, sf::Vector2f(-22.f, -4.f));
+        leftflameShape.setPoint(1, sf::Vector2f(-22.f, -8.f));
+        leftflameShape.setPoint(2, sf::Vector2f(-35.f, -6.f)); // Tip of flame
+        leftflameShape.setFillColor(sf::Color::Transparent);
+        leftflameShape.setOutlineThickness(2.0f);
+        leftflameShape.setOutlineColor(sf::Color::Red);
+        
+        // --- RIGHT ENGINE FLAME ---
+        rightflameShape.setPointCount(3);
+        rightflameShape.setPoint(0, sf::Vector2f(-22.f, 4.f));
+        rightflameShape.setPoint(1, sf::Vector2f(-22.f, 8.f));
+        rightflameShape.setPoint(2, sf::Vector2f(-35.f, 6.f)); // Tip of flame
+        rightflameShape.setFillColor(sf::Color::Transparent);
+        rightflameShape.setOutlineThickness(2.0f);
+        rightflameShape.setOutlineColor(sf::Color::Red);
+
+        // --- REVERSE FLAME SHAPE ---
+        flameShapeReverse.setPointCount(3);
+        flameShapeReverse.setPoint(0, sf::Vector2f(10.f, 5.f));  // Attaches to back left
+        flameShapeReverse.setPoint(1, sf::Vector2f(10.f, -5.f)); // Attaches to back right
+        flameShapeReverse.setPoint(2, sf::Vector2f(25.f, 0.f));  // Tip of the flame pointing forwards
+        flameShapeReverse.setFillColor(sf::Color::Transparent);
+        flameShapeReverse.setOutlineThickness(2.0f);
+        flameShapeReverse.setOutlineColor(sf::Color::Red); // Make the reverse flame blue
+        flameShapeReverse.setOrigin(sf::Vector2f(0.f, 0.f));
+    }
+
+    void update(float deltaTime) override {
+        // Reset boosting flag every frame
+        isBoosting = false;
+        isReversing = false; 
+
+        // 1. Handle Rotation
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) {
+            angle -= 250.0f * deltaTime;
+        }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
+            angle += 250.0f * deltaTime;
+        }
+
+        // 2. Handle Thrust & Boost
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) {
+            float currentThrust = 600.0f; 
+            
+            // Check if boost is active
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift)) {
+                currentThrust = 1600.0f; 
+                isBoosting = true; // Turn the flame on!
+            }
+
+            float radians = angle * (3.14159265f / 180.0f);
+            velocityX += std::cos(radians) * currentThrust * deltaTime;
+            velocityY += std::sin(radians) * currentThrust * deltaTime;
+        }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) {
+            float brakeThrust = -300.0f; // Reverse speed
+            float radians = angle * (3.14159265f / 180.0f);
+            velocityX += std::cos(radians) * brakeThrust * deltaTime;
+            velocityY += std::sin(radians) * brakeThrust * deltaTime;
+            isReversing = true; // Turn the reverse flame on!
+        }
+        // 3. Friction
+        velocityX *= 0.98f;
+        velocityY *= 0.98f;
+
+        // 4. Update coordinates
+        x += velocityX * deltaTime;
+        y += velocityY * deltaTime;
+
+        // 5. Screen Wrapping
+        if (x < 0.0f) x = 1920.0f;
+        if (x > 1920.0f) x = 0.0f;
+        if (y < 0.0f) y = 1080.0f;
+        if (y > 1080.0f) y = 0.0f;
+
+        // 6. Apply coordinates and rotation to BOTH shapes
+        shape.setPosition(sf::Vector2f(x, y));
+        shape.setRotation(sf::degrees(angle));
+        
+        leftflameShape.setPosition(sf::Vector2f(x, y));
+        leftflameShape.setRotation(sf::degrees(angle));
+        
+        rightflameShape.setPosition(sf::Vector2f(x, y));
+        rightflameShape.setRotation(sf::degrees(angle));
+        
+        flameShapeReverse.setPosition(sf::Vector2f(x, y));
+        flameShapeReverse.setRotation(sf::degrees(angle));
+    }
+
+    void draw(sf::RenderWindow& window) override {
+        // Always draw the ship
+        window.draw(shape);
+        
+        // Only draw the flame if we are currently boosting
+        if (isBoosting) {
+            window.draw(leftflameShape);
+            window.draw(rightflameShape);
+        }
+        
+        // Only draw the reverse flame if we are currently reversing
+        if (isReversing) {
+            window.draw(flameShapeReverse);
+        }
+    }
+};
+
+class Game {
+private:
+    sf::RenderWindow window;
+    Ship player;
+    sf::Clock frameClock;
+
+public:
+    // SFML 3 requires curly braces around window dimensions
+    Game() : window(sf::VideoMode({1920, 1080}), "Space Wars") {
+        window.setFramerateLimit(60); 
+    }
+
+    void run() {
+        while (window.isOpen()) {
+            float deltaTime = frameClock.restart().asSeconds();
+
+            // SFML 3 Event Handling Structure
+            while (const std::optional event = window.pollEvent()) {
+                if (event->is<sf::Event::Closed>()) {
+                    window.close();
+                }
+            }
+
+            player.update(deltaTime);
+
+            window.clear(sf::Color::Black);
+            player.draw(window);
+            window.display();
+        }
+    }
+};
+
+int main() {
+    Game game;
+    game.run();
+    return 0;
+}

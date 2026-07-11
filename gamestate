@@ -1,0 +1,6 @@
+enum class GameState {
+    MAIN_MENU,
+    PLAYING,
+    BOSS_FIGHT,
+    GAME_OVER
+};

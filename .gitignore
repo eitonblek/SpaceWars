@@ -1,0 +1,11 @@
+# Ignore the CMake build folder
+build/
+out/
+
+# Ignore VS Code local settings
+.vscode/
+
+# Ignore compiled executables (just in case they end up outside the build folder)
+*.exe
+*.obj
+*.pdb

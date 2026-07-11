@@ -1,0 +1,14 @@
+void saveHighScore(int newScore) {
+    int currentHighScore = 0;
+    std::ifstream inFile("highscore.txt");
+    if (inFile.is_open()) {
+        inFile >> currentHighScore;
+        inFile.close();
+    }
+
+    if (newScore > currentHighScore) {
+        std::ofstream outFile("highscore.txt");
+        outFile << newScore;
+        std::cout << "New High Score: " << newScore << "!\n";
+    }
+}

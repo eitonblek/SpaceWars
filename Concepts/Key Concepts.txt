@@ -1,0 +1,24 @@
+Space Wars Key Ideas
+Alien Wars style/ Asteroids 
+
+Ship with cool animations
+	Idle Animations (Flickering engines)
+	Movement (Normal WASD)
+	Boost Animation (Hide guns and big Engine Flame)
+	Decelerate (Open guns)
+	Reactor Melt Down 
+	
+Utilities
+	Primary Weapon (Machine gun)
+	Secondary Weapon (Missile)
+	Shield (Primary Weapon and boost cannot be used while shield is active)
+	Boost
+	
+Reactor Heat (5 levels?)
+	Idle Reactor cools quickly (stable at level 1) 
+	Regular movement cools slowly 
+	Shield Causes reactor heating when hit
+	Boost causes rapid reactor heating while in use
+	Weapons cause slow reactor heating
+	If reactor heats to level 5, ship explodes
+	

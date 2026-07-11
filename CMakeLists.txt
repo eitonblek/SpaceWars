@@ -61,3 +61,9 @@ add_custom_command(TARGET SpaceWars POST_BUILD
     "${CMAKE_CURRENT_SOURCE_DIR}/boost.wav"
     "$<TARGET_FILE_DIR:SpaceWars>/boost.wav"
 )
+
+add_custom_command(TARGET SpaceWars POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/ray.wav"
+    "$<TARGET_FILE_DIR:SpaceWars>/ray.wav"
+)

@@ -1338,12 +1338,12 @@ public:
 
         instructionLabel4.setCharacterSize(30);
         instructionLabel4.setFillColor(sf::Color::White);
-        instructionLabel4.setString("LShift - Boost | Space - Reverse");
+        instructionLabel4.setString("Middle Click - Eject Core Bomb");
         instructionLabel4.setPosition(sf::Vector2f(1010.0f, 220.0f));
 
         instructionLabel5.setCharacterSize(30);
         instructionLabel5.setFillColor(sf::Color::White);
-        instructionLabel5.setString("Middle Click - Eject Core Bomb");
+        instructionLabel5.setString("LShift - Boost");
         instructionLabel5.setPosition(sf::Vector2f(1000.0f, 260.0f));
 
         // Game Over Labels

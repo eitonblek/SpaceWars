@@ -181,6 +181,7 @@ private:
     float shootCooldown = 2.0f;
     float health = 50.0f;
     float MAX_HEALTH = 50.0f;
+    bool justFired = false;
     sf::ConvexShape shape;
 
 public:
@@ -218,6 +219,9 @@ public:
         shape.setPosition(sf::Vector2f(x, y));
         shape.setRotation(sf::degrees(angle));
     }
+    void resetFireFlag() {
+        justFired = false;
+    }
 
     void huntPlayer(float playerX, float playerY, float deltaTime, std::vector<Bullet>& bullets, bool playerIsActive) {
         if (!isActive || !playerIsActive) return;
@@ -236,8 +240,13 @@ public:
         shootCooldown -= deltaTime;
         if (shootCooldown <= 0.0f && dist < 1200.0f) {
             bullets.push_back(Bullet(x, y, angle, true));
+            justFired = true;
             shootCooldown = 1.5f + (std::rand() % 100 / 100.0f); 
         }
+    }
+
+    bool getJustFired() const {
+        return justFired;
     }
 
     void draw(sf::RenderWindow& window) override {
@@ -1055,9 +1064,11 @@ private:
     sf::SoundBuffer idleBuffer;
     sf::SoundBuffer thrustBuffer; // Engine
     sf::SoundBuffer boostBuffer;  // Engine
-    sf::SoundBuffer coreExplosionBuffer; // NEW: Core Drop Sound
+    sf::SoundBuffer coreExplosionBuffer; 
+    sf::SoundBuffer rayBuffer; 
 
     sf::Sound coreExplosionSound; // NEW: Core Drop Sound
+    sf::Sound raySound;           // NEW: Ray Sound
     sf::Sound shootSound;
     sf::Sound explosionSound;
     sf::Sound bulletHitSound;
@@ -1148,7 +1159,8 @@ public:
     Game() : window(sf::VideoMode({2560, 1440}), "Nova Strikeforce"), 
              healthLabel(uiFont), tempLabel(uiFont), scoreLabel(uiFont), coreLabel(uiFont),
              titleLabel(uiFont), startPromptLabel(uiFont), victoryLabel(uiFont), gameOverLabel(uiFont), finalScoreLabel(uiFont), 
-             shootSound(shootBuffer), explosionSound(explosionBuffer), bulletHitSound(bulletHitBuffer), coreExplosionSound(coreExplosionBuffer), 
+             shootSound(shootBuffer), explosionSound(explosionBuffer), bulletHitSound(bulletHitBuffer), coreExplosionSound(coreExplosionBuffer),
+                raySound(rayBuffer), 
              impactSound(impactBuffer), deflectSound(deflectBuffer), idleSound(idleBuffer), 
              thrustSound(thrustBuffer), boostSound(boostBuffer), 
              restartPromptLabel(uiFont), instructionLabel1(uiFont), instructionLabel2(uiFont), 
@@ -1280,12 +1292,12 @@ public:
             bulletHitSound.setVolume(80.0f);
         }
 
-        if (!bulletHitBuffer.loadFromFile("bullet_hit.wav")) {
-            std::cout << "WARNING: Could not find bullet_hit.wav in the project folder!" << std::endl;
+        if (!rayBuffer.loadFromFile("ray.wav")) {
+            std::cout << "WARNING: Could not find ray.wav in the project folder!" << std::endl;
         } else {
-            // CHANGED: Properly bind bulletHitSound instead of explosionSound
-            bulletHitSound = sf::Sound(bulletHitBuffer); 
-            bulletHitSound.setVolume(80.0f);
+            // CHANGED: Properly bind raySound instead of explosionSound
+            raySound = sf::Sound(rayBuffer); 
+            raySound.setVolume(40.0f);
         }
 
         if (!coreExplosionBuffer.loadFromFile("coreExplosion.wav")) {
@@ -1322,29 +1334,29 @@ public:
         startPromptLabel.setPosition(sf::Vector2f(1000.0f, 800.0f));
 
         instructionLabel1.setCharacterSize(30);
-        instructionLabel1.setFillColor(sf::Color::Cyan);
-        instructionLabel1.setString("- CONTROLS -");
+        instructionLabel1.setFillColor(sf::Color::White);
+        instructionLabel1.setString("W - Move Forward");
         instructionLabel1.setPosition(sf::Vector2f(1100.0f, 100.0f));
 
         instructionLabel2.setCharacterSize(30);
         instructionLabel2.setFillColor(sf::Color::White);
-        instructionLabel2.setString("W - Move Forward");
+        instructionLabel2.setString("Mouse to Aim and Rotate");
         instructionLabel2.setPosition(sf::Vector2f(1080.0f, 140.0f));
 
         instructionLabel3.setCharacterSize(30);
         instructionLabel3.setFillColor(sf::Color::White);
-        instructionLabel3.setString("Mouse to Aim | Right Click - Shield");
-        instructionLabel3.setPosition(sf::Vector2f(1000.0f, 180.0f));
+        instructionLabel3.setString("Left Click - Blasters | Right Click - Activate Shield");
+        instructionLabel3.setPosition(sf::Vector2f(900.0f, 180.0f));
 
         instructionLabel4.setCharacterSize(30);
         instructionLabel4.setFillColor(sf::Color::White);
-        instructionLabel4.setString("Middle Click - Eject Core Bomb");
-        instructionLabel4.setPosition(sf::Vector2f(1010.0f, 220.0f));
+        instructionLabel4.setString("Middle Click - Eject Reactor Core Bomb (When Available)");
+        instructionLabel4.setPosition(sf::Vector2f(900.0f, 220.0f));
 
         instructionLabel5.setCharacterSize(30);
         instructionLabel5.setFillColor(sf::Color::White);
-        instructionLabel5.setString("Mouse Aim + Left Click - Shoot");
-        instructionLabel5.setPosition(sf::Vector2f(1080.0f, 260.0f));
+        instructionLabel5.setString("Left Shift to Boost");
+        instructionLabel5.setPosition(sf::Vector2f(1100.0f, 260.0f));
 
         // Game Over Labels
         gameOverLabel.setCharacterSize(120);
@@ -1443,6 +1455,10 @@ public:
                 for (auto& ast : asteroids) ast.update(deltaTime);
 
                 for (auto& enemy : enemies) {
+                    if (enemy.getJustFired()) {
+                        raySound.play();
+                        enemy.resetFireFlag(); // Reset the flag
+                     }
                     enemy.huntPlayer(player.x, player.y, deltaTime, bullets, player.isActive);
                     enemy.update(deltaTime);
                 }

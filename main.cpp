@@ -725,7 +725,7 @@ public:
         shockwaveShape.setFillColor(sf::Color::Transparent);
         shockwaveShape.setOutlineThickness(3.0f);
         shockwaveShape.setOutlineColor(sf::Color::Cyan); 
-        shockwaveShape.setOrigin(sf::Vector2f(0.f, 0.f));
+        shockwaveShape.setOrigin(sf::Vector2f(15.f, 0.f));
     }
 
     bool getIsShieldActive() const {
@@ -860,6 +860,9 @@ public:
         
         rightFlameReverse.setPosition(sf::Vector2f(x, y));
         rightFlameReverse.setRotation(sf::degrees(angle));
+
+        shockwaveShape.setPosition(sf::Vector2f(x, y));
+        shockwaveShape.setRotation(sf::degrees(angle));
     }
     void aimAt(sf::Vector2f mouseWorldPos, float deltaTime) {
         float dx = mouseWorldPos.x - x;

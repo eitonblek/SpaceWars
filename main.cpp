@@ -1343,8 +1343,8 @@ public:
 
         instructionLabel5.setCharacterSize(30);
         instructionLabel5.setFillColor(sf::Color::White);
-        instructionLabel5.setString("LShift - Boost");
-        instructionLabel5.setPosition(sf::Vector2f(1000.0f, 260.0f));
+        instructionLabel5.setString("Mouse Aim + Left Click - Shoot");
+        instructionLabel5.setPosition(sf::Vector2f(1080.0f, 260.0f));
 
         // Game Over Labels
         gameOverLabel.setCharacterSize(120);

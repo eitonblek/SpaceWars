@@ -4,7 +4,14 @@ project(SpaceWars)
 # CHANGED: Capitalized the component names so SFML 3 recognizes them!
 find_package(SFML COMPONENTS Graphics Window System Audio REQUIRED)
 
-add_executable(SpaceWars main.cpp)
+add_executable(SpaceWars
+    main.cpp
+    src/Bullet.cpp
+    src/EnemyShip.cpp
+    src/ship.cpp
+    src/Game.cpp
+
+    )
 
 target_link_libraries(SpaceWars PRIVATE SFML::Graphics SFML::Window SFML::System SFML::Audio)
 

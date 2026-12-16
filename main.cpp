@@ -1159,7 +1159,7 @@ private:
 public:
     // Initialize all the text objects with the font
     // Initialize all the text objects with the font
-    Game() : window(sf::VideoMode({2560, 1440}), "Nova Strikeforce"), 
+    Game() : window(sf::VideoMode({2560, 1440}), "Spaceforce Defense"), 
              healthLabel(uiFont), tempLabel(uiFont), scoreLabel(uiFont), coreLabel(uiFont),
              titleLabel(uiFont), startPromptLabel(uiFont), victoryLabel(uiFont), gameOverLabel(uiFont), finalScoreLabel(uiFont), 
              shootSound(shootBuffer), explosionSound(explosionBuffer), bulletHitSound(bulletHitBuffer), coreExplosionSound(coreExplosionBuffer),
@@ -1328,7 +1328,7 @@ public:
         // Menu Labels
         titleLabel.setCharacterSize(120);
         titleLabel.setFillColor(sf::Color::Red);
-        titleLabel.setString("NOVA STRIKEFORCE");
+        titleLabel.setString("SPACEFORCE DEFENSE");
         titleLabel.setPosition(sf::Vector2f(650.0f, 400.0f)); // Approximate Center
 
         startPromptLabel.setCharacterSize(40);
